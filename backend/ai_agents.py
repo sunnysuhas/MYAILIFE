@@ -3,9 +3,12 @@ import json
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 import os
+import logging
 from dotenv import load_dotenv
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 class AIAgents:
     def __init__(self):
