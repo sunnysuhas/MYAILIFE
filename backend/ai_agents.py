@@ -28,7 +28,7 @@ class AIAgents:
         system_message = """
 You are MyAI Life - a personal AI assistant for students.
 Generate a morning briefing in JSON format.
-Include: summary, timeline (with time, title, location, duration_mins), top_tasks (with task_id, title, duration_mins, start_time, steps), risk_flags, and confirm_questions.
+Required fields: date (string), summary (string), timeline (array), top_tasks (array), risk_flags (array), confirm_questions (array).
 Keep summary under 5 lines. Timezone: Asia/Kolkata.
 Output ONLY valid JSON, no markdown formatting.
 """
@@ -39,14 +39,15 @@ Today's Tasks: {json.dumps(tasks)}
 Recent Activities: {json.dumps(activities[-5:] if activities else [])}
 Today's Timetable: {json.dumps(timetable)}
 
-Generate morning briefing JSON.
+Generate morning briefing JSON with all required fields.
 """
         
         chat = self._create_chat(system_message, f"morning_briefing_{date}")
         message = UserMessage(text=user_prompt)
-        response = await chat.send_message(message)
         
         try:
+            response = await chat.send_message(message)
+            
             # Clean response if it has markdown formatting
             cleaned = response.strip()
             if cleaned.startswith("```json"):
@@ -57,8 +58,13 @@ Generate morning briefing JSON.
                 cleaned = cleaned[:-3]
             cleaned = cleaned.strip()
             
-            return json.loads(cleaned)
-        except json.JSONDecodeError:
+            result = json.loads(cleaned)
+            # Ensure date field is present
+            if 'date' not in result:
+                result['date'] = date
+            return result
+        except Exception as e:
+            logger.error(f"Error generating briefing: {e}")
             # Fallback response
             return {
                 "date": date,
