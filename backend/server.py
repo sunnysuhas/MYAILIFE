@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 @api_router.post("/tasks", response_model=Task)
 async def create_task(task_input: TaskCreate):
-    \"\"\"Create a new task and decompose it into subtasks using AI\"\"\"
+    """Create a new task and decompose it into subtasks using AI"""
     task_id = str(uuid.uuid4())
     
     task_dict = task_input.model_dump()
@@ -76,7 +76,7 @@ async def create_task(task_input: TaskCreate):
 
 @api_router.get("/tasks", response_model=List[Task])
 async def get_tasks(status: str = None):
-    \"\"\"Get all tasks, optionally filtered by status\"\"\"
+    """Get all tasks, optionally filtered by status"""
     query = {'user_id': 'default_user'}
     if status:
         query['status'] = status
@@ -86,7 +86,7 @@ async def get_tasks(status: str = None):
 
 @api_router.get("/tasks/{task_id}", response_model=Task)
 async def get_task(task_id: str):
-    \"\"\"Get a specific task\"\"\"
+    """Get a specific task"""
     task = await db.tasks.find_one({'task_id': task_id})
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -94,7 +94,7 @@ async def get_task(task_id: str):
 
 @api_router.patch("/tasks/{task_id}")
 async def update_task(task_id: str, updates: dict):
-    \"\"\"Update a task\"\"\"
+    """Update a task"""
     updates['updated_at'] = datetime.utcnow()
     result = await db.tasks.update_one(
         {'task_id': task_id},
@@ -108,7 +108,7 @@ async def update_task(task_id: str, updates: dict):
 
 @api_router.delete("/tasks/{task_id}")
 async def delete_task(task_id: str):
-    \"\"\"Delete a task\"\"\"
+    """Delete a task"""
     result = await db.tasks.delete_one({'task_id': task_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -118,7 +118,7 @@ async def delete_task(task_id: str):
 
 @api_router.post("/activities", response_model=Activity)
 async def create_activity(activity_input: ActivityCreate):
-    \"\"\"Log a new activity\"\"\"
+    """Log a new activity"""
     entry_id = str(uuid.uuid4())
     
     activity_dict = activity_input.model_dump()
@@ -146,7 +146,7 @@ async def create_activity(activity_input: ActivityCreate):
 
 @api_router.get("/activities", response_model=List[Activity])
 async def get_activities(date: str = None, limit: int = 50):
-    \"\"\"Get activities, optionally filtered by date\"\"\"
+    """Get activities, optionally filtered by date"""
     query = {'user_id': 'default_user'}
     
     if date:
@@ -162,7 +162,7 @@ async def get_activities(date: str = None, limit: int = 50):
 
 @api_router.post("/attendance", response_model=Attendance)
 async def mark_attendance(attendance_input: AttendanceCreate):
-    \"\"\"Mark attendance for a class period\"\"\"
+    """Mark attendance for a class period"""
     attendance_id = str(uuid.uuid4())
     
     attendance_dict = attendance_input.model_dump()
@@ -193,7 +193,7 @@ async def mark_attendance(attendance_input: AttendanceCreate):
 
 @api_router.get("/attendance", response_model=List[Attendance])
 async def get_attendance(subject_id: str = None, start_date: str = None, end_date: str = None):
-    \"\"\"Get attendance records\"\"\"
+    """Get attendance records"""
     query = {'user_id': 'default_user'}
     
     if subject_id:
@@ -207,7 +207,7 @@ async def get_attendance(subject_id: str = None, start_date: str = None, end_dat
 
 @api_router.get("/attendance/stats")
 async def get_attendance_stats(subject_id: str = None):
-    \"\"\"Get attendance statistics\"\"\"
+    """Get attendance statistics"""
     query = {'user_id': 'default_user'}
     if subject_id:
         query['subject_id'] = subject_id
@@ -241,7 +241,7 @@ async def get_attendance_stats(subject_id: str = None):
 
 @api_router.post("/timetable", response_model=Timetable)
 async def create_timetable(timetable_input: TimetableCreate):
-    \"\"\"Create or update timetable\"\"\"
+    """Create or update timetable"""
     # Delete existing timetable
     await db.timetable.delete_many({'user_id': 'default_user'})
     
@@ -258,7 +258,7 @@ async def create_timetable(timetable_input: TimetableCreate):
 
 @api_router.get("/timetable", response_model=Timetable)
 async def get_timetable():
-    \"\"\"Get user's timetable\"\"\"
+    """Get user's timetable"""
     timetable = await db.timetable.find_one({'user_id': 'default_user'})
     if not timetable:
         # Return empty timetable
@@ -272,7 +272,7 @@ async def get_timetable():
 
 @api_router.get("/timetable/today")
 async def get_today_timetable():
-    \"\"\"Get today's classes from timetable\"\"\"
+    """Get today's classes from timetable"""
     timetable = await db.timetable.find_one({'user_id': 'default_user'})
     if not timetable:
         return []
@@ -286,7 +286,7 @@ async def get_today_timetable():
 
 @api_router.get("/briefing/morning", response_model=MorningBriefing)
 async def get_morning_briefing():
-    \"\"\"Generate morning briefing\"\"\"
+    """Generate morning briefing"""
     today = datetime.now()
     date_str = today.strftime('%Y-%m-%d')
     
@@ -323,7 +323,7 @@ async def get_morning_briefing():
 
 @api_router.get("/review/night", response_model=NightReview)
 async def get_night_review():
-    \"\"\"Generate night review\"\"\"
+    """Generate night review"""
     today = datetime.now()
     date_str = today.strftime('%Y-%m-%d')
     
